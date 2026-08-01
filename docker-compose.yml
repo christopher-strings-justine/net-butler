@@ -1,11 +1,11 @@
-
-  jellyfin:
-    image: jellyfin/jellyfin:latest
-    container_name: jellyfin
+Caddy:
+    image: caddy:latest
+    container_name: caddy
     restart: unless-stopped
-    environment:
-      JELLYFIN_PublishedServerUrl: "/jellyfin"
     ports:
-      - "8096:8096"
+      - "port:port"
     volumes:
-#      - /pathof/volumes/youwant/toattach
+ #     - vlumes/oath
+    depends_on:
+#      - sub-domains
+ 
