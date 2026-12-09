@@ -1,11 +1,26 @@
-Caddy:
+services:
+  caddy:
     image: caddy:latest
     container_name: caddy
     restart: unless-stopped
     ports:
-      - "port:port"
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     volumes:
- #     - vlumes/oath
-    depends_on:
-#      - sub-domains
- 
+      - "${CADDYFILE_PATH:-./Caddyfile}:/etc/caddy/Caddyfile:ro"
+      - "${CADDY_DATA_DIR:-./caddy_data}:/data"
+      - ./caddy_config:/config
+    networks:
+      - net_butler_net
+
+networks:
+  net_butler_net:
+    driver: bridge

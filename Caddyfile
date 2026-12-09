@@ -1,0 +1,7 @@
+{
+	admin :2019
+}
+
+:80 {
+	reverse_proxy http://host.docker.internal:8096
+}
