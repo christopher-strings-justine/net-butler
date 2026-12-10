@@ -3,3 +3,5 @@ caddy_data/
 caddy_config/
 *.log
 *.manifest
+
+advanced.conf

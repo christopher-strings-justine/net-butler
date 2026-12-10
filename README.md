@@ -48,3 +48,9 @@ Runs non-interactively with defaults (`./caddy_data`, ports `80`/`443`) using th
 ```sh
 bash tests/test_install.sh
 ```
+
+---
+
+## Advanced Configuration (`advanced.conf`)
+
+On first run, `advanced.conf.example` is copied to `advanced.conf` (git-ignored). Uncomment settings in `advanced.conf` to override `HTTP_PORT` (`80`), `HTTPS_PORT` (`443`), `DATA_DIR` (`./caddy_data`), or `CADDYFILE_PATH`, then re-run `./install.sh` or `./install-parent.sh`. See [advanced.conf.example](./advanced.conf.example) for details.

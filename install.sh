@@ -12,6 +12,14 @@ HTTPS_PORT=""
 DOMAIN=""
 UPSTREAM=""
 
+if [[ ! -f "${SCRIPT_DIR}/advanced.conf" && -f "${SCRIPT_DIR}/advanced.conf.example" ]]; then
+  cp "${SCRIPT_DIR}/advanced.conf.example" "${SCRIPT_DIR}/advanced.conf"
+fi
+if [[ -f "${SCRIPT_DIR}/advanced.conf" ]]; then
+  # shellcheck disable=SC1091
+  source "${SCRIPT_DIR}/advanced.conf"
+fi
+
 usage() {
   cat <<'EOF'
 Usage: ./install.sh [OPTIONS]
