@@ -95,20 +95,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$NON_INTERACTIVE" -eq 0 ]]; then
-  if [[ -z "$DATA_DIR" ]]; then
-    read -r -p "Caddy data directory [./caddy_data]: " DATA_DIR
-  fi
-  if [[ -z "$HTTP_PORT" ]]; then
-    read -r -p "HTTP port [80]: " HTTP_PORT
-  fi
-  if [[ -z "$HTTPS_PORT" ]]; then
-    read -r -p "HTTPS port [443]: " HTTPS_PORT
-  fi
   if [[ -z "$DOMAIN" ]]; then
-    read -r -p "Domain or site address [:80]: " DOMAIN
+    read -r -p "Domain or site address [default: :80]: " DOMAIN
   fi
   if [[ -z "$UPSTREAM" ]]; then
-    read -r -p "Upstream reverse proxy URL (leave blank for default status page): " UPSTREAM
+    read -r -p "Upstream reverse proxy URL [default: status page]: " UPSTREAM
   fi
 fi
 
@@ -156,7 +147,32 @@ fi
 docker compose -f "$SCRIPT_DIR/docker-compose.yml" config -q
 
 if [[ "$SKIP_UP" -eq 0 ]]; then
-  docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "Docker not found. Attempting to install Docker & Docker Compose..."
+    if command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 || sudo apt-get install -y docker.io docker-compose-plugin
+    elif command -v pacman >/dev/null 2>&1; then
+      sudo pacman -Sy --noconfirm docker docker-compose
+    elif command -v dnf >/dev/null 2>&1; then
+      sudo dnf install -y docker docker-compose-plugin
+    elif command -v zypper >/dev/null 2>&1; then
+      sudo zypper install -y docker docker-compose
+    fi
+  fi
+  if ! docker info >/dev/null 2>&1 && [[ ! -S /var/run/docker.sock ]]; then
+    echo "Docker daemon is not running. Starting docker service..."
+    if command -v systemctl >/dev/null 2>&1; then sudo systemctl enable --now docker
+    elif command -v service >/dev/null 2>&1; then sudo service docker start; fi
+    for _ in 1 2 3 4 5; do [[ -S /var/run/docker.sock ]] && break; sleep 1; done
+  fi
+  if docker info >/dev/null 2>&1; then
+    docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
+  elif sudo docker info >/dev/null 2>&1; then
+    sudo docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
+  else
+    echo "Error: Docker daemon is not reachable at /var/run/docker.sock." >&2
+    exit 1
+  fi
 fi
 
 echo "net-butler standalone configuration written to $SCRIPT_DIR/.env and $SCRIPT_DIR/Caddyfile"

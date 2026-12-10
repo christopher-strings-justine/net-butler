@@ -88,17 +88,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$NON_INTERACTIVE" -eq 0 ]]; then
-  if [[ -z "$DATA_DIR" ]]; then
-    read -r -p "Caddy data directory [./caddy_data]: " DATA_DIR
-  fi
-  if [[ -z "$HTTP_PORT" ]]; then
-    read -r -p "HTTP port [80]: " HTTP_PORT
-  fi
-  if [[ -z "$HTTPS_PORT" ]]; then
-    read -r -p "HTTPS port [443]: " HTTPS_PORT
-  fi
-fi
+# Port & data-dir default automatically unless passed via CLI flags
 
 DATA_DIR="${DATA_DIR:-./caddy_data}"
 DATA_DIR="$(normalize_path "$DATA_DIR")"
